@@ -1,0 +1,66 @@
+stages:
+  - build
+  - test
+  - dockerize
+
+# ─── Transaction API ───────────────────────────────────────
+
+build-transaction-api:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  script:
+    - cd transaction-api
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - transaction-api/target/*.jar
+
+test-transaction-api:
+  stage: test
+  image: maven:3.9-eclipse-temurin-17
+  script:
+    - cd transaction-api
+    - mvn test
+
+# ─── Notification Service ──────────────────────────────────
+
+build-notification-service:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  script:
+    - cd notification-service
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - notification-service/target/*.jar
+
+test-notification-service:
+  stage: test
+  image: maven:3.9-eclipse-temurin-17
+  script:
+    - cd notification-service
+    - mvn test
+
+# ─── Docker ────────────────────────────────────────────────
+
+dockerize-transaction-api:
+  stage: dockerize
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - cd transaction-api
+    - docker build -t transaction-api:latest .
+  only:
+    - main
+
+dockerize-notification-service:
+  stage: dockerize
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - cd notification-service
+    - docker build -t notification-service:latest .
+  only:
+    - main
